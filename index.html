@@ -1,0 +1,237 @@
+<!-- ZËVENDËSO VETËM SCRIPT-IN EKZISTUES ME KËTË -->
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<script>
+
+AOS.init();
+
+/* =========================
+   BOOKING
+========================= */
+
+function book(room){
+
+    document.getElementById('bookingResult').innerText =
+    "Rezervove: " + room + " ✔️";
+
+}
+
+/* =========================
+   CHATBOT AI
+========================= */
+
+const chatBody = document.getElementById("chatBody");
+
+function addMessage(sender,text,color="white"){
+
+    chatBody.innerHTML += `
+    <div style="color:${color}">
+        <b>${sender}:</b> ${text}
+    </div>
+    `;
+
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+/* =========================
+   AI RESPONSE
+========================= */
+
+function generateAIResponse(input){
+
+    let t = input.toLowerCase();
+
+    // HOTEL QUESTIONS
+
+    if(t.includes("cmim") || t.includes("kushton")){
+
+        return "Çmimet fillojnë nga 60 euro deri në 250 euro për suitat luksoze.";
+
+    }
+
+    if(t.includes("wifi")){
+
+        return "Po, hoteli ka WiFi falas në të gjitha ambientet.";
+
+    }
+
+    if(t.includes("parking")){
+
+        return "Parking falas për të gjithë klientët e hotelit.";
+
+    }
+
+    if(t.includes("dhoma")){
+
+        return "Kemi dhoma Standard, Deluxe dhe Luxury Suite.";
+
+    }
+
+    if(t.includes("restorant")){
+
+        return "Po, restoranti ynë premium është i hapur 24 orë.";
+
+    }
+
+    if(t.includes("pishin")){
+
+        return "Po, hoteli ka pishinë luksoze dhe spa.";
+
+    }
+
+    if(t.includes("spa")){
+
+        return "Spa dhe Wellness janë të hapura çdo ditë.";
+
+    }
+
+    if(t.includes("check in")){
+
+        return "Check in fillon në orën 14:00.";
+
+    }
+
+    if(t.includes("check out")){
+
+        return "Check out është deri në orën 11:00.";
+
+    }
+
+    // BISEDE NORMALE
+
+    if(t.includes("pershendetje") || t.includes("tung")){
+
+        return "Përshëndetje 😊 Si mund t'ju ndihmoj sot?";
+
+    }
+
+    if(t.includes("si je")){
+
+        return "Jam shumë mirë 😊 Faleminderit që pyete.";
+
+    }
+
+    if(t.includes("faleminderit")){
+
+        return "Ju faleminderit 😊";
+
+    }
+
+    if(t.includes("mirupafshim")){
+
+        return "Mirupafshim 👋 Ju uroj ditë të bukur.";
+
+    }
+
+    // DEFAULT
+
+    return "Më vjen keq, nuk e kuptova pyetjen. Mund ta përsërisni?";
+}
+
+/* =========================
+   SEND MESSAGE
+========================= */
+
+function sendMessage(customText=null){
+
+    let input =
+    customText ||
+    document.getElementById('userInput').value;
+
+    if(input==="") return;
+
+    addMessage("Ju",input);
+
+    let response =
+    generateAIResponse(input);
+
+    setTimeout(()=>{
+
+        addMessage("Bot",response,"#facc15");
+
+        speak(response);
+
+    },800);
+
+    document.getElementById('userInput').value="";
+}
+
+/* =========================
+   VOICE RECOGNITION
+========================= */
+
+const recognition =
+new(window.SpeechRecognition ||
+window.webkitSpeechRecognition)();
+
+recognition.lang = "sq-AL";
+
+recognition.continuous = false;
+
+recognition.interimResults = false;
+
+function startVoice(){
+
+    addMessage("System","🎤 Po dëgjoj...","#38bdf8");
+
+    recognition.start();
+}
+
+recognition.onresult = (event)=>{
+
+    let text =
+    event.results[0][0].transcript;
+
+    sendMessage(text);
+}
+
+recognition.onerror = ()=>{
+
+    addMessage(
+        "System",
+        "❌ Gabim me mikrofonin",
+        "red"
+    );
+
+}
+
+/* =========================
+   TEXT TO SPEECH
+========================= */
+
+function speak(text){
+
+    window.speechSynthesis.cancel();
+
+    let speech =
+    new SpeechSynthesisUtterance(text);
+
+    speech.lang = "sq-AL";
+
+    speech.rate = 1;
+
+    speech.pitch = 1;
+
+    speech.volume = 1;
+
+    window.speechSynthesis.speak(speech);
+}
+
+/* =========================
+   ENTER KEY
+========================= */
+
+document
+.getElementById("userInput")
+.addEventListener("keypress",function(e){
+
+    if(e.key==="Enter"){
+
+        sendMessage();
+
+    }
+
+});
+
+</script>
